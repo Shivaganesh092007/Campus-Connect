@@ -10,10 +10,8 @@ import {
 
 const router = Router();
 
-router.route("/").post(verifyJWT, createPost);
-router.route("/:id").patch(verifyJWT, updatePost);
-router.route("/").get(getAllPosts);
+router.route("/").post(verifyJWT, createPost).get(getAllPosts);
+router.route("/:id").patch(verifyJWT, updatePost).delete(verifyJWT, deletePost);
 router.route("/:id/like").post(verifyJWT, toggleLike);
-router.route("/:id").delete(verifyJWT, deletePost);
 
 export default router;

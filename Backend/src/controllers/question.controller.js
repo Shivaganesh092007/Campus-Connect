@@ -227,7 +227,7 @@ export const getQuestionById = asyncHandler(async (req, res) => {
 
     return res
         .status(200)
-        .json(new ApiResponse(200, question, "Question fetched successfully"));
+        .json(new ApiResponse(200, question[0], "Question fetched successfully"));
 });
 
 export const toggleQuestionUpvote = asyncHandler(async (req, res) => {

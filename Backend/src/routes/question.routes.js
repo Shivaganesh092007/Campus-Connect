@@ -12,10 +12,8 @@ import answerRouter from "./answer.routes.js";
 
 const router = Router();
 
-router.route("/").post(verifyJWT, createQuestion);
-router.route("/:id").patch(verifyJWT, updateQuestion);
-router.route("/").get(getAllQuestions);
-router.route("/:id").get(getQuestionById);
+router.route("/").post(verifyJWT, createQuestion).get(getAllQuestions);
+router.route("/:id").patch(verifyJWT, updateQuestion).get(getQuestionById);
 router.route("/:id/upvote").post(verifyJWT, toggleQuestionUpvote);
 router.route("/:id/solve").patch(verifyJWT, markQuestionSolved);
 

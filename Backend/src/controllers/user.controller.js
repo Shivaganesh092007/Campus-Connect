@@ -78,13 +78,13 @@ export const registerUser=asyncHandler( async (req,res)=>{
 
     if(!createdUser) {
         if (avatarImage?.public_id) {
-            await deleteFileOnCloudinary(avatarImage.public_id);
+            await deleteFileOnCloudinary(avatarImage.public_id, "image");
         }
         throw new ApiError(500, "Something went wrong");
     }
 
-    return res.status(200).json(
-        new ApiResponse(200, createdUser, "User registered successfully")
+    return res.status(201).json(
+        new ApiResponse(201, createdUser, "User registered successfully")
     )
 });
 

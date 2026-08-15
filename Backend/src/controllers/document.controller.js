@@ -70,9 +70,9 @@ export const uploadDocument = asyncHandler(async (req,res)=>{
     }
 
     return res
-        .status(200)
+        .status(201)
         .json(
-            new ApiResponse(200,uploadedFile[0],"file uploaded successfully")
+            new ApiResponse(201,uploadedFile[0],"file uploaded successfully")
         )
 });
 
@@ -159,7 +159,7 @@ export const deleteDocument = asyncHandler(async(req,res)=>{
         throw new ApiError(403, "Unauthorised access");
     }
 
-    const result = await deleteFileOnCloudinary(document.filePublicId);// deletion on cloudinary
+    const result = await deleteFileOnCloudinary(document.filePublicId, "raw");// deletion on cloudinary
 
     if (!result) {
         console.warn(`Cloudinary deletion may have failed for publicId: ${document.filePublicId}`);

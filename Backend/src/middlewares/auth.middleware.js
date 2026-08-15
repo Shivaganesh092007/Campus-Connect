@@ -22,7 +22,7 @@ const verifyJWT= asyncHandler(async function(req,res,next){
         next();
         
     } catch (error) {
-        console.log("verification/authentication failed",error);
+        console.error("JWT verification/authentication failed",error.name);
         throw new ApiError(401,error?.message ||"verification/authentication failed",[]);
     }
 })
