@@ -386,3 +386,153 @@ export const userActivity = asyncHandler( async(req,res) => {
         }, "User activity retrieved successfully")
     );
 })
+
+export const getUserProfile = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    const user = await User.findById(id).select("-password -refreshToken");
+
+    if (!user) {
+        throw new ApiError(404, "User does not exist");
+    }
+
+    const [totalQuestions, totalAnswers, totalDocuments] = await Promise.all([
+        Question.countDocuments({ askedBy: id }),
+        Answer.countDocuments({ answeredBy: id }),
+        Document.countDocuments({ uploadedBy: id }),
+    ]);
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            user,
+            stats: {
+                totalQuestions,
+                totalAnswers,
+                totalDocuments,
+            }
+        }, "User profile fetched successfully")
+    );
+});
+
+export const updateProfile = asyncHandler(async (req, res) => {
+    const { fullName, branch } = req.body;
+
+    const avatarImageLocalPath = req.file?.path || null;
+
+    if (!fullName?.trim() && !branch?.trim() && !avatarImageLocalPath) {
+        throw new ApiError(400, "At least one field is required to update");
+    }
+
+    const updateFields = {};
+    if (fullName?.trim()) updateFields.fullName = fullName.trim();
+    if (branch?.trim()) updateFields.branch = branch.trim();
+
+    if (avatarImageLocalPath) {
+        const oldUser = await User.findById(req.user._id);
+
+        // Delete old avatar from Cloudinary if it exists
+        if (oldUser.avatarImage) {
+            // Extract public_id from the Cloudinary URL
+            const publicId = oldUser.avatarImage
+                .split("/")
+                .pop()
+                .split(".")[0];
+            await deleteFileOnCloudinary(publicId);
+        }
+
+        const newAvatar = await uploadOnCloudinary(avatarImageLocalPath);
+        if (!newAvatar) {
+            throw new ApiError(500, "Failed to upload avatar image");
+        }
+        updateFields.avatarImage = newAvatar.url;
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+        req.user._id,
+        { $set: updateFields },
+        { new: true }
+    ).select("-password -refreshToken");
+
+    return res.status(200).json(
+        new ApiResponse(200, updatedUser, "Profile updated successfully")
+    );
+});
+
+export const changePassword = asyncHandler(async (req, res) => {
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword?.trim() || !newPassword?.trim()) {
+        throw new ApiError(400, "Old password and new password are required");
+    }
+
+    if (oldPassword === newPassword) {
+        throw new ApiError(400, "New password must be different from the old password");
+    }
+
+    const user = await User.findById(req.user._id).select("+password");
+
+    if (!user) {
+        throw new ApiError(404, "User does not exist");
+    }
+
+    const isOldPasswordCorrect = await user.isPasswordCorrect(oldPassword);
+
+    if (!isOldPasswordCorrect) {
+        throw new ApiError(401, "Incorrect old password");
+    }
+
+    user.password = newPassword;
+    await user.save({ validateBeforeSave: false });
+
+    return res.status(200).json(
+        new ApiResponse(200, {}, "Password changed successfully")
+    );
+});
+
+export const deleteAccount = asyncHandler(async (req, res) => {
+    const { password } = req.body;
+
+    if (!password?.trim()) {
+        throw new ApiError(400, "Password is required to delete account");
+    }
+
+    const user = await User.findById(req.user._id).select("+password");
+
+    if (!user) {
+        throw new ApiError(404, "User does not exist");
+    }
+
+    const isPasswordCorrect = await user.isPasswordCorrect(password);
+
+    if (!isPasswordCorrect) {
+        throw new ApiError(401, "Incorrect password");
+    }
+
+    // Delete avatar from Cloudinary if it exists
+    if (user.avatarImage) {
+        const publicId = user.avatarImage.split("/").pop().split(".")[0];
+        await deleteFileOnCloudinary(publicId);
+    }
+
+    // Delete all documents uploaded by this user from Cloudinary + DB
+    const userDocuments = await Document.find({ uploadedBy: req.user._id });
+    await Promise.all(
+        userDocuments.map((doc) => deleteFileOnCloudinary(doc.filePublicId))
+    );
+
+    // Delete all content owned by this user
+    await Promise.all([
+        Question.deleteMany({ askedBy: req.user._id }),
+        Answer.deleteMany({ answeredBy: req.user._id }),
+        Document.deleteMany({ uploadedBy: req.user._id }),
+        CampusBuzz.deleteMany({ postedBy: req.user._id }),
+    ]);
+
+    await User.findByIdAndDelete(req.user._id);
+
+    return res
+        .status(200)
+        .clearCookie("accessToken", cookieOptions)
+        .clearCookie("refreshToken", cookieOptions)
+        .json(new ApiResponse(200, {}, "Account deleted successfully"));
+});

@@ -1,5 +1,15 @@
 import { Router } from "express";
-import { loginUser, logoutUser, refreshingAccessToken, registerUser, userActivity } from "../controllers/user.controller.js";
+import { 
+    loginUser, 
+    logoutUser, 
+    refreshingAccessToken, 
+    registerUser, 
+    userActivity,
+    getUserProfile,
+    updateProfile,
+    changePassword,
+    deleteAccount
+} from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import verifyJWT from "../middlewares/auth.middleware.js";
 
@@ -9,5 +19,12 @@ router.route("/register").post(upload.fields([{ name: "avatarImage", maxCount: 1
 router.route("/login").post(loginUser)
 router.route("/logout").post(verifyJWT, logoutUser)
 router.route("/refresh-token").post(refreshingAccessToken)
-router.route("/:id/activity").get(userActivity)
+
+router.route("/update-profile").patch(verifyJWT, upload.single("avatarImage"), updateProfile);
+router.route("/change-password").patch(verifyJWT, changePassword);
+router.route("/delete-account").delete(verifyJWT, deleteAccount);
+
+router.route("/:id/activity").get(userActivity);
+router.route("/:id/profile").get(getUserProfile);
+
 export default router;
