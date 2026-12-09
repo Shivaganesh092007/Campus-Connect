@@ -8,7 +8,10 @@ import {
     getUserProfile,
     updateProfile,
     changePassword,
-    deleteAccount
+    deleteAccount,
+    toggleFollow,
+    getFollowers,
+    getFollowing
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import verifyJWT from "../middlewares/auth.middleware.js";
@@ -26,5 +29,8 @@ router.route("/delete-account").delete(verifyJWT, deleteAccount);
 
 router.route("/:id/activity").get(userActivity);
 router.route("/:id/profile").get(getUserProfile);
+router.route("/:id/follow").post(verifyJWT,toggleFollow);
+router.route("/:id/followers").get(getFollowers);
+router.route("/:id/following").get(getFollowing);
 
 export default router;
