@@ -3,20 +3,22 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { CampusBuzz } from "../models/campusbuzz.model.js";
+import { isNonEmptyString, parsePagination } from "../utils/requestHelpers.js";
 
 export const createPost = asyncHandler(async (req, res) => {
-    const { text } = req.body;
+    const { text } = req.body || {};
 
-    if (!text?.trim()) {
+    if (!isNonEmptyString(text)) {
         throw new ApiError(400, "Post text is required");
     }
 
-    if (text.length > 500) {
+    const trimmedText = text.trim();
+    if (trimmedText.length > 500) {
         throw new ApiError(400, "Post text cannot exceed 500 characters");
     }
 
     const post = await CampusBuzz.create({
-        text,
+        text: trimmedText,
         postedBy: req.user._id,
     });
 
@@ -55,13 +57,18 @@ export const createPost = asyncHandler(async (req, res) => {
 });
 
 export const updatePost = asyncHandler(async (req,res)=>{
-    const { text } = req.body;
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        throw new ApiError(400, "Invalid post id");
+    }
 
-    if (!text?.trim()) {
+    const { text } = req.body || {};
+
+    if (!isNonEmptyString(text)) {
         throw new ApiError(400, "Post text is required");
     }
 
-    if (text.length > 500) {
+    const trimmedText = text.trim();
+    if (trimmedText.length > 500) {
         throw new ApiError(400, "Post text cannot exceed 500 characters");
     }
 
@@ -79,11 +86,11 @@ export const updatePost = asyncHandler(async (req,res)=>{
         req.params.id,
         {
             $set: {
-                text: text
+                text: trimmedText
             }
         },
         {
-            new: true
+            new: true,
         }
     );
 
@@ -122,9 +129,7 @@ export const updatePost = asyncHandler(async (req,res)=>{
 })
 
 export const getAllPosts = asyncHandler(async (req, res) => {
-    const page = parseInt(req.query.page) || 1;
-    const limit = Math.min(parseInt(req.query.limit) || 10,50);
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(req.query.page, req.query.limit);
 
     const posts = await CampusBuzz.aggregate([
         {
@@ -168,6 +173,9 @@ export const getAllPosts = asyncHandler(async (req, res) => {
 
 export const toggleLike = asyncHandler(async (req, res) => {
     const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+        throw new ApiError(400, "Invalid post id");
+    }
     const userId = req.user._id;
 
     const post = await CampusBuzz.findById(id);
@@ -175,7 +183,7 @@ export const toggleLike = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Post does not exist");
     }
 
-    const alreadyLiked = post.likes.includes(userId);
+    const alreadyLiked = post.likes.some((uid) => uid.equals(userId));
     const updateQuery = alreadyLiked
         ? { $pull: { likes: userId } }
         : { $addToSet: { likes: userId } };
@@ -194,6 +202,10 @@ export const toggleLike = asyncHandler(async (req, res) => {
 });
 
 export const deletePost = asyncHandler(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        throw new ApiError(400, "Invalid post id");
+    }
+
     const post = await CampusBuzz.findById(req.params.id);
 
     if (!post) {

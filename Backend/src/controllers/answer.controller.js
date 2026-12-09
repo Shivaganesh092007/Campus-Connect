@@ -4,12 +4,17 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { Answer } from "../models/answer.model.js";
 import { Question } from "../models/question.model.js";
+import { isNonEmptyString, parsePagination } from "../utils/requestHelpers.js";
 
 export const createAnswer = asyncHandler(async (req, res) => {
-    const { text } = req.body;
+    const { text } = req.body || {};
     const { questionId } = req.params;
 
-    if (!text?.trim()) {
+    if (!mongoose.isValidObjectId(questionId)) {
+        throw new ApiError(400, "Invalid question id");
+    }
+
+    if (!isNonEmptyString(text)) {
         throw new ApiError(400, "Answer text is required");
     }
 
@@ -20,7 +25,7 @@ export const createAnswer = asyncHandler(async (req, res) => {
 
     const answer = await Answer.create({
         question: questionId,
-        text,
+        text: text.trim(),
         answeredBy: req.user._id,
     });
 
@@ -61,10 +66,17 @@ export const createAnswer = asyncHandler(async (req, res) => {
 });
 
 export const updateAnswer = asyncHandler( async(req,res)=>{
-    const { text } = req.body;
+    const { text } = req.body || {};
     const { questionId, id } = req.params;
 
-    if (!text?.trim()) {
+    if (!mongoose.isValidObjectId(questionId)) {
+        throw new ApiError(400, "Invalid question id");
+    }
+    if (!mongoose.isValidObjectId(id)) {
+        throw new ApiError(400, "Invalid answer id");
+    }
+
+    if (!isNonEmptyString(text)) {
         throw new ApiError(400, "Answer text is required");
     }
 
@@ -91,11 +103,11 @@ export const updateAnswer = asyncHandler( async(req,res)=>{
         id,
         {
             $set:{
-                text:text
+                text: text.trim()
             }
         },
         {
-            new: true
+            new: true,
         }
     )
 
@@ -136,9 +148,11 @@ export const updateAnswer = asyncHandler( async(req,res)=>{
 export const getAnswersForQuestion = asyncHandler(async (req, res) => {
     const { questionId } = req.params;
 
-    const page = parseInt(req.query.page) || 1;
-    const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-    const skip = (page - 1) * limit;
+    if (!mongoose.isValidObjectId(questionId)) {
+        throw new ApiError(400, "Invalid question id");
+    }
+
+    const { page, limit, skip } = parsePagination(req.query.page, req.query.limit, 20, 100);
 
     const answers = await Answer.aggregate([
         {
@@ -194,6 +208,12 @@ export const getAnswersForQuestion = asyncHandler(async (req, res) => {
 
 export const toggleAnswerUpvote = asyncHandler(async (req, res) => {
     const { id, questionId } = req.params;
+    if (!mongoose.isValidObjectId(questionId)) {
+        throw new ApiError(400, "Invalid question id");
+    }
+    if (!mongoose.isValidObjectId(id)) {
+        throw new ApiError(400, "Invalid answer id");
+    }
     const userId = req.user._id;
 
     const answer = await Answer.findById(id);
@@ -203,7 +223,7 @@ export const toggleAnswerUpvote = asyncHandler(async (req, res) => {
         throw new ApiError(400, "This answer does not belong to the specified question");
     }
 
-    const alreadyUpvoted = answer.upvotes.includes(userId);
+    const alreadyUpvoted = answer.upvotes.some((uid) => uid.equals(userId));
     const updateQuery = alreadyUpvoted 
         ? { $pull: { upvotes: userId } } 
         : { $addToSet: { upvotes: userId } };
@@ -221,6 +241,12 @@ export const toggleAnswerUpvote = asyncHandler(async (req, res) => {
 
 export const deleteAnswer = asyncHandler(async (req, res) => {
     const { questionId, id } = req.params;
+    if (!mongoose.isValidObjectId(questionId)) {
+        throw new ApiError(400, "Invalid question id");
+    }
+    if (!mongoose.isValidObjectId(id)) {
+        throw new ApiError(400, "Invalid answer id");
+    }
     const answer = await Answer.findById(id);
 
     if (!answer) {

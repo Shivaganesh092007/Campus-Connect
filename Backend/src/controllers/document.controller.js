@@ -1,20 +1,30 @@
-import fs from "fs";
 import mongoose from "mongoose";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js"
-import { deleteFileOnCloudinary, uploadOnCloudinary } from "../utils/cloudinary.js";
+import {
+    deleteFileOnCloudinary,
+    getCloudinaryResourceTypeFromUrl,
+    uploadOnCloudinary
+} from "../utils/cloudinary.js";
 import { Document } from "../models/document.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { cleanupLocalFile, isNonEmptyString, parsePagination } from "../utils/requestHelpers.js";
+
+const ALLOWED_BRANCHES = Document.schema.path("branch").enumValues;
 
 export const uploadDocument = asyncHandler(async (req,res)=>{
-    const {title, courseCode, branch} = req.body;
+    const {title, courseCode, branch} = req.body || {};
     const uploadedFilePath = req.file?.path;
 
-    if([title,courseCode,branch].some((field)=>!field?.trim())) {
-        if (uploadedFilePath && fs.existsSync(uploadedFilePath)) {
-            fs.unlinkSync(uploadedFilePath);
-        }
+    if([title,courseCode,branch].some((field)=>!isNonEmptyString(field))) {
+        cleanupLocalFile(uploadedFilePath);
         throw new ApiError(400, "All fields required");
+    }
+
+    const normalizedBranch = branch.trim();
+    if (!ALLOWED_BRANCHES.includes(normalizedBranch)) {
+        cleanupLocalFile(uploadedFilePath);
+        throw new ApiError(400, `Invalid branch. Must be one of: ${ALLOWED_BRANCHES.join(", ")}`);
     }
 
     if(!uploadedFilePath){
@@ -27,14 +37,23 @@ export const uploadDocument = asyncHandler(async (req,res)=>{
         throw new ApiError(500, "Failed to upload file to Cloudinary");
     }
 
-    const document=await Document.create({
-        title,
-        courseCode,
-        branch,
-        fileUrl: uploadFile.url,
-        filePublicId: uploadFile.public_id,
-        uploadedBy:req.user._id,
-    })
+    let document;
+    try {
+        document = await Document.create({
+            title: title.trim(),
+            courseCode: courseCode.trim(),
+            branch: normalizedBranch,
+            fileUrl: uploadFile.url,
+            filePublicId: uploadFile.public_id,
+            uploadedBy: req.user._id,
+        });
+    } catch (error) {
+        await deleteFileOnCloudinary(
+            uploadFile.public_id,
+            getCloudinaryResourceTypeFromUrl(uploadFile.url)
+        );
+        throw error;
+    }
 
     const uploadedFile = await Document.aggregate([
         {
@@ -79,24 +98,22 @@ export const uploadDocument = asyncHandler(async (req,res)=>{
 export const getAllDocuments = asyncHandler(async(req,res)=>{
     const { search, branch, courseCode } = req.query; //search :- what user searched for
 
-    const page = parseInt(req.query.page) || 1;
-    const limit = Math.min(parseInt(req.query.limit) || 10, 50);
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(req.query.page, req.query.limit);
 
     //Initializing an empty filter object
     const filter = {};
 
-    if (branch) {
-      filter.branch = branch;
+    if (isNonEmptyString(branch)) {
+      filter.branch = branch.trim();
     }
 
-    if (courseCode) {
-      filter.courseCode = courseCode;
+    if (isNonEmptyString(courseCode)) {
+      filter.courseCode = courseCode.trim().toUpperCase();
     }
 
-    if (search) {
-        // Use regex for partial, case-insensitive matching on the title
-        const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (isNonEmptyString(search)) {
+        //regex for partial, case-insensitive matching on the title
+        const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         filter.title = { $regex: escapedSearch, $options: 'i' };
     }
 
@@ -150,6 +167,10 @@ export const getAllDocuments = asyncHandler(async(req,res)=>{
 })
 
 export const deleteDocument = asyncHandler(async(req,res)=>{
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        throw new ApiError(400, "Invalid document id");
+    }
+
     const document=await Document.findById(req.params.id);
     if(!document){
         throw new ApiError(404, "Document does not exist");
@@ -159,7 +180,8 @@ export const deleteDocument = asyncHandler(async(req,res)=>{
         throw new ApiError(403, "Unauthorised access");
     }
 
-    const result = await deleteFileOnCloudinary(document.filePublicId, "raw");// deletion on cloudinary
+    const resourceType = getCloudinaryResourceTypeFromUrl(document.fileUrl);
+    const result = await deleteFileOnCloudinary(document.filePublicId, resourceType);// deletion on cloudinary
 
     if (!result) {
         console.warn(`Cloudinary deletion may have failed for publicId: ${document.filePublicId}`);

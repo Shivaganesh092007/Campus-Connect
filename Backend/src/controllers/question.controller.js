@@ -2,20 +2,28 @@ import mongoose from "mongoose";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { Question } from "../models/question.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { ApiError } from "../utils/ApiError.js"
+import { ApiError } from "../utils/ApiError.js";
+import { isNonEmptyString, parsePagination } from "../utils/requestHelpers.js";
+
+const ALLOWED_BRANCHES = Question.schema.path("branch").enumValues;
 
 export const createQuestion=asyncHandler(async(req,res)=>{
-    const {title, description, branch, topic}=req.body;
+    const {title, description, branch, topic}=req.body || {};
 
-    if([title, description, branch, topic].some((field)=>!field?.trim())){
+    if([title, description, branch, topic].some((field)=>!isNonEmptyString(field))){
         throw new ApiError(400, "All fields required");
     }
 
+    const normalizedBranch = branch.trim();
+    if (!ALLOWED_BRANCHES.includes(normalizedBranch)) {
+        throw new ApiError(400, `Invalid branch. Must be one of: ${ALLOWED_BRANCHES.join(", ")}`);
+    }
+
     const question=await Question.create({
-        title,
-        description,
-        branch,
-        topic,
+        title: title.trim(),
+        description: description.trim(),
+        branch: normalizedBranch,
+        topic: topic.trim(),
         askedBy: req.user._id,
     })
 
@@ -61,10 +69,19 @@ export const createQuestion=asyncHandler(async(req,res)=>{
 
 export const updateQuestion = asyncHandler(async (req,res)=>{
     const { id } = req.params;
-    const { title, description, branch, topic } = req.body;
+    if (!mongoose.isValidObjectId(id)) {
+        throw new ApiError(400, "Invalid question id");
+    }
 
-    if([title, description, branch, topic].some((field)=>!field?.trim())){
+    const { title, description, branch, topic } = req.body || {};
+
+    if([title, description, branch, topic].some((field)=>!isNonEmptyString(field))){
         throw new ApiError(400, "All fields required");
+    }
+
+    const normalizedBranch = branch.trim();
+    if (!ALLOWED_BRANCHES.includes(normalizedBranch)) {
+        throw new ApiError(400, `Invalid branch. Must be one of: ${ALLOWED_BRANCHES.join(", ")}`);
     }
 
     const question = await Question.findById(id);
@@ -81,14 +98,14 @@ export const updateQuestion = asyncHandler(async (req,res)=>{
         id,
         {
             $set:{
-                title,
-                description,
-                branch,
-                topic
+                title: title.trim(),
+                description: description.trim(),
+                branch: normalizedBranch,
+                topic: topic.trim()
             }
         },
         {
-            new: true
+            new: true,
         }
     )
 
@@ -129,16 +146,14 @@ export const updateQuestion = asyncHandler(async (req,res)=>{
 export const getAllQuestions = asyncHandler(async (req, res) => {
     const { search, branch, topic, status } = req.query;
 
-    const page = parseInt(req.query.page) || 1;
-    const limit = Math.min(parseInt(req.query.limit) || 10, 50);
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(req.query.page, req.query.limit);
 
     const filter = {};
-    if (branch) filter.branch = branch;
-    if (topic) filter.topic = topic;
-    if (status) filter.status = status;
-    if (search) {
-        const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (isNonEmptyString(branch)) filter.branch = branch.trim();
+    if (isNonEmptyString(topic)) filter.topic = topic.trim();
+    if (isNonEmptyString(status)) filter.status = status.trim();
+    if (isNonEmptyString(search)) {
+        const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         filter.title = { $regex: escapedSearch, $options: 'i' };
     }
 
@@ -192,6 +207,10 @@ export const getAllQuestions = asyncHandler(async (req, res) => {
 });
 
 export const getQuestionById = asyncHandler(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        throw new ApiError(400, "Invalid question id");
+    }
+
     const question = await Question.aggregate([
         {
             $match: {
@@ -232,6 +251,9 @@ export const getQuestionById = asyncHandler(async (req, res) => {
 
 export const toggleQuestionUpvote = asyncHandler(async (req, res) => {
     const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+        throw new ApiError(400, "Invalid question id");
+    }
     const userId = req.user._id;
 
     const question = await Question.findById(id);
@@ -239,7 +261,7 @@ export const toggleQuestionUpvote = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Question does not exist");
     }
 
-    const alreadyUpvoted = question.upvotes.includes(userId);
+    const alreadyUpvoted = question.upvotes.some((uid) => uid.equals(userId));
     const updateQuery = alreadyUpvoted
         ? { $pull: { upvotes: userId } }
         : { $addToSet: { upvotes: userId } };
@@ -262,6 +284,10 @@ export const toggleQuestionUpvote = asyncHandler(async (req, res) => {
 });
 
 export const markQuestionSolved = asyncHandler(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        throw new ApiError(400, "Invalid question id");
+    }
+
     const question = await Question.findById(req.params.id);
 
     if (!question) {
