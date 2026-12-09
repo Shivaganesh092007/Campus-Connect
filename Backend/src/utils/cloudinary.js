@@ -49,4 +49,24 @@ const deleteFileOnCloudinary = async (publicId, resourceType="image") =>{
     }
 }
 
-export { uploadOnCloudinary, deleteFileOnCloudinary};
+const getCloudinaryPublicIdFromUrl = (fileUrl) => {
+    if (!fileUrl || typeof fileUrl !== "string") return null;
+    const cleanUrl = fileUrl.split("?")[0];
+    const match = cleanUrl.match(/\/upload\/(?:v\d+\/)?(.+)\.[^/.]+$/);
+    if (match?.[1]) return match[1];
+    const fallback = cleanUrl.split("/").pop()?.split(".")[0];
+    return fallback || null;
+};
+
+const getCloudinaryResourceTypeFromUrl = (fileUrl) => {
+    if (!fileUrl || typeof fileUrl !== "string") return "image";
+    const match = fileUrl.match(/\/(image|video|raw)\/upload\//);
+    return match?.[1] || "image";
+};
+
+export {
+    uploadOnCloudinary,
+    deleteFileOnCloudinary,
+    getCloudinaryPublicIdFromUrl,
+    getCloudinaryResourceTypeFromUrl
+};
