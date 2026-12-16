@@ -121,8 +121,12 @@ export const loginUser=asyncHandler( async (req,res)=>{
         throw new ApiError(400, "Username or email, and password are required");
     }
 
+    const orConditions = [];
+    if (isNonEmptyString(username)) orConditions.push({ username: username.trim().toLowerCase() });
+    if (isNonEmptyString(email)) orConditions.push({ email: email.trim().toLowerCase() });
+
     const user=await User.findOne({
-        $or: [{username: username.trim().toLowerCase()},{email: email.trim().toLowerCase()}],
+        $or: orConditions,
     }).select("+password");
 
     if(!user){
@@ -563,6 +567,12 @@ export const getFollowing = asyncHandler(async (req,res)=>{
         )
     )
 })
+
+export const getCurrentUser = asyncHandler(async (req, res) => {
+    return res
+        .status(200)
+        .json(new ApiResponse(200, req.user, "Current user fetched successfully"));
+});
 
 export const getUserProfile = asyncHandler(async (req, res) => {
     const { id } = req.params;

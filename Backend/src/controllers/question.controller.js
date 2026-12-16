@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { Question } from "../models/question.model.js";
+import { Answer } from "../models/answer.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { isNonEmptyString, parsePagination } from "../utils/requestHelpers.js";
@@ -304,4 +305,30 @@ export const markQuestionSolved = asyncHandler(async (req, res) => {
     return res
         .status(200)
         .json(new ApiResponse(200, question, `Marked as ${question.status}`));
+});
+
+export const deleteQuestion = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+        throw new ApiError(400, "Invalid question id");
+    }
+
+    const question = await Question.findById(id);
+
+    if (!question) {
+        throw new ApiError(404, "Question does not exist");
+    }
+
+    if (question.askedBy.toString() !== req.user._id.toString()) {
+        throw new ApiError(403, "Unauthorised access");
+    }
+
+    await Promise.all([
+        Answer.deleteMany({ question: question._id }),
+        Question.findByIdAndDelete(question._id),
+    ]);
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, {}, "Question deleted successfully"));
 });
