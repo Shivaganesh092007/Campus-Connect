@@ -44,7 +44,8 @@ export const createQuestion=asyncHandler(async(req,res)=>{
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -126,7 +127,8 @@ export const updateQuestion = asyncHandler(async (req,res)=>{
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -181,7 +183,8 @@ export const getAllQuestions = asyncHandler(async (req, res) => {
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -199,10 +202,10 @@ export const getAllQuestions = asyncHandler(async (req, res) => {
     return res.status(200).json(
         new ApiResponse(200, {
             count: questions.length,
-            totalQuestions,
+            total: totalQuestions,
             currentPage: page,
             totalPages: Math.ceil(totalQuestions / limit),
-            questions
+            data: questions
         }, "Questions fetched successfully")
     );
 });
@@ -228,7 +231,8 @@ export const getQuestionById = asyncHandler(async (req, res) => {
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]

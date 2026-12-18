@@ -8,8 +8,12 @@ import campusBuzzRouter from "./routes/campusbuzz.routes.js";
 
 const app=express();
 
+const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:5173";
+
 app.use(cors({
-    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
+    origin: corsOrigin === "*"
+        ? true
+        : corsOrigin.split(",").map((origin) => origin.trim()),
     credentials: true
 }));
 
@@ -21,7 +25,7 @@ app.use(cookieParser());
 app.use("/api/v2/users",userRouter);
 app.use("/api/documents", documentRouter);
 app.use("/api/questions", questionRouter);
-app.use("/api/whispers", campusBuzzRouter);
+app.use("/api/campusbuzz", campusBuzzRouter);
 
 app.use((err, req, res, next) => {
     const statusCode = err.statusCode || 500;

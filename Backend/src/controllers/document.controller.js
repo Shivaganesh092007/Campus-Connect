@@ -71,7 +71,8 @@ export const uploadDocument = asyncHandler(async (req,res)=>{
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -140,7 +141,8 @@ export const getAllDocuments = asyncHandler(async(req,res)=>{
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -158,13 +160,57 @@ export const getAllDocuments = asyncHandler(async(req,res)=>{
     return res.status(200).json(
         new ApiResponse(200, {
             count: documents.length,
-            totalDocuments,
+            total: totalDocuments,
             currentPage: page,
             totalPages: Math.ceil(totalDocuments / limit),
             data: documents,
         }, "Data fetched successfully")
     );
 })
+
+export const getDocumentById = asyncHandler(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        throw new ApiError(400, "Invalid document id");
+    }
+
+    const document = await Document.aggregate([
+        {
+            $match: {
+                _id: new mongoose.Types.ObjectId(req.params.id)
+            }
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "uploadedBy",
+                foreignField: "_id",
+                as: "uploadedBy",
+                pipeline: [
+                    {
+                        $project: {
+                            username: 1,
+                            fullName: 1,
+                            avatarImage: 1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            $addFields: {
+                uploadedBy: { $first: "$uploadedBy" }
+            }
+        }
+    ]);
+
+    if (!document || document.length === 0) {
+        throw new ApiError(404, "Document does not exist");
+    }
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, document[0], "Document fetched successfully"));
+});
 
 export const deleteDocument = asyncHandler(async(req,res)=>{
     if (!mongoose.isValidObjectId(req.params.id)) {

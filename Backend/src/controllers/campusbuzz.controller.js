@@ -38,7 +38,8 @@ export const createPost = asyncHandler(async (req, res) => {
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -110,7 +111,8 @@ export const updatePost = asyncHandler(async (req,res)=>{
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -151,7 +153,8 @@ export const getAllPosts = asyncHandler(async (req, res) => {
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -168,7 +171,57 @@ export const getAllPosts = asyncHandler(async (req, res) => {
 
     return res
         .status(200)
-        .json(new ApiResponse(200, { count: posts.length,totalPosts, currentPage: page, posts }, "Posts fetched successfully"));
+        .json(new ApiResponse(200, {
+            count: posts.length,
+            total: totalPosts,
+            currentPage: page,
+            totalPages: Math.ceil(totalPosts / limit),
+            data: posts
+        }, "Posts fetched successfully"));
+});
+
+export const getPostById = asyncHandler(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        throw new ApiError(400, "Invalid post id");
+    }
+
+    const post = await CampusBuzz.aggregate([
+        {
+            $match: {
+                _id: new mongoose.Types.ObjectId(req.params.id)
+            }
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "postedBy",
+                foreignField: "_id",
+                as: "postedBy",
+                pipeline: [
+                    {
+                        $project: {
+                            username: 1,
+                            fullName: 1,
+                            avatarImage: 1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            $addFields: {
+                postedBy: { $first: "$postedBy" }
+            }
+        }
+    ]);
+
+    if (!post || post.length === 0) {
+        throw new ApiError(404, "Post does not exist");
+    }
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, post[0], "Post fetched successfully"));
 });
 
 export const toggleLike = asyncHandler(async (req, res) => {

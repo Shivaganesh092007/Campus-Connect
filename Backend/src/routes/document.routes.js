@@ -4,6 +4,7 @@ import verifyJWT from "../middlewares/auth.middleware.js";
 import {
     uploadDocument,
     getAllDocuments,
+    getDocumentById,
     deleteDocument,
 } from "../controllers/document.controller.js";
 
@@ -15,10 +16,9 @@ router.route("/upload").post(
     uploadDocument
 );
 
-router.route("/:id").delete(
-    verifyJWT,
-    deleteDocument
-);
+router.route("/:id")
+    .get(getDocumentById)
+    .delete(verifyJWT, deleteDocument);
 
 router.route("/").get(getAllDocuments);
 

@@ -270,7 +270,8 @@ export const userActivity = asyncHandler( async(req,res) => {
                         {
                             $project: {
                                 username: 1,
-                                fullName: 1
+                                fullName: 1,
+                                avatarImage: 1
                             }
                         }
                     ]
@@ -307,7 +308,8 @@ export const userActivity = asyncHandler( async(req,res) => {
                         {
                             $project: {
                                 username: 1,
-                                fullName: 1
+                                fullName: 1,
+                                avatarImage: 1
                             }
                         }
                     ]
@@ -344,7 +346,8 @@ export const userActivity = asyncHandler( async(req,res) => {
                         {
                             $project: {
                                 username: 1,
-                                fullName: 1
+                                fullName: 1,
+                                avatarImage: 1
                             }
                         }
                     ]
@@ -382,6 +385,7 @@ export const userActivity = asyncHandler( async(req,res) => {
                             $project: {
                                 username: 1,
                                 fullName: 1,
+                                avatarImage: 1
                             }
                         }
                     ]
@@ -401,10 +405,10 @@ export const userActivity = asyncHandler( async(req,res) => {
 
     return res.status(200).json(
         new ApiResponse(200, {
-            questions: { total: totalQuestions, currentPage: questionsPage, data: userQuestions },
-            answers: { total: totalAnswers, currentPage: answersPage, data: userAnswers },
-            documents: { total: totalDocuments, currentPage: documentsPage, data: userDocuments },
-            posts: { total: totalPosts, currentPage: postsPage, data: userPosts }
+            questions: { count: userQuestions.length, total: totalQuestions, currentPage: questionsPage, totalPages: Math.ceil(totalQuestions / questionsLimit), data: userQuestions },
+            answers: { count: userAnswers.length, total: totalAnswers, currentPage: answersPage, totalPages: Math.ceil(totalAnswers / answersLimit), data: userAnswers },
+            documents: { count: userDocuments.length, total: totalDocuments, currentPage: documentsPage, totalPages: Math.ceil(totalDocuments / documentsLimit), data: userDocuments },
+            posts: { count: userPosts.length, total: totalPosts, currentPage: postsPage, totalPages: Math.ceil(totalPosts / postsLimit), data: userPosts }
         }, "User activity retrieved successfully")
     );
 })
@@ -482,7 +486,8 @@ export const getFollowers = asyncHandler(async (req,res)=>{
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -499,11 +504,13 @@ export const getFollowers = asyncHandler(async (req,res)=>{
         new ApiResponse(
             200,
             {
-                total: total,
+                count: follower.length,
+                total,
                 currentPage: followsPage,
                 totalPages: Math.ceil(total / followsLimit),
                 data: follower
-            }
+            },
+            "Followers fetched successfully"
         )
     )
 })
@@ -542,7 +549,8 @@ export const getFollowing = asyncHandler(async (req,res)=>{
                     {
                         $project: {
                             username: 1,
-                            fullName: 1
+                            fullName: 1,
+                            avatarImage: 1
                         }
                     }
                 ]
@@ -559,11 +567,13 @@ export const getFollowing = asyncHandler(async (req,res)=>{
         new ApiResponse(
             200,
             {
-                total: total,
+                count: following.length,
+                total,
                 currentPage: followsPage,
                 totalPages: Math.ceil(total / followsLimit),
                 data: following
-            }
+            },
+            "Following fetched successfully"
         )
     )
 })
