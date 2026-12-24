@@ -15,4 +15,8 @@ export const queryKeys = {
         all: ["documents"],
         list: (filters) => ["documents", "list", filters],
     },
+    campusBuzz: {
+        all: ["campusbuzz"],
+        feed: ["campusbuzz", "feed"],
+    },
 };

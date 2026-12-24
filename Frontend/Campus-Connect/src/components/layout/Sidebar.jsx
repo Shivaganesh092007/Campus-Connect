@@ -4,6 +4,7 @@ import {
     BookOpen,
     CheckCircle2,
     Clock,
+    Flame,
     GraduationCap,
     Home,
     MessageSquare,
@@ -18,6 +19,7 @@ const MAIN_NAV_ITEMS = [
     { name: "Q&A Forum", to: ROUTES.QUESTIONS, icon: MessageSquare, end: true },
     { name: "Ask Question", to: ROUTES.ASK_QUESTION, icon: PlusCircle, end: true },
     { name: "Resources", to: ROUTES.DOCUMENTS, icon: BookOpen, end: true },
+    { name: "Campus Buzz", to: ROUTES.CAMPUS_BUZZ, icon: Flame, end: true },
 ];
 
 const STATUS_FILTERS = [
@@ -140,7 +142,9 @@ function Sidebar() {
                                           ? "Q&A"
                                           : item.to === ROUTES.DOCUMENTS && !isExpanded
                                             ? "Docs"
-                                            : item.name}
+                                            : item.to === ROUTES.CAMPUS_BUZZ && !isExpanded
+                                              ? "Buzz"
+                                              : item.name}
                                 </span>
                             </NavLink>
                         );

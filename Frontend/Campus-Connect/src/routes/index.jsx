@@ -10,6 +10,7 @@ import QuestionsPage from "../pages/QuestionsPage";
 import QuestionDetailPage from "../pages/QuestionDetailPage";
 import AskQuestionPage from "../pages/AskQuestionPage";
 import DocumentsPage from "../pages/DocumentsPage";
+import CampusBuzzPage from "../pages/CampusBuzzPage";
 import NotFoundPage from "../pages/NotFoundPage";
 
 function AppRoutes() {
@@ -23,6 +24,7 @@ function AppRoutes() {
                     <Route path={ROUTES.QUESTION_DETAIL} element={<QuestionDetailPage />} />
                     <Route path={ROUTES.EDIT_QUESTION} element={<AskQuestionPage />} />
                     <Route path={ROUTES.DOCUMENTS} element={<DocumentsPage />} />
+                    <Route path={ROUTES.CAMPUS_BUZZ} element={<CampusBuzzPage />} />
                 </Route>
 
                 <Route element={<PublicOnlyRoute />}>

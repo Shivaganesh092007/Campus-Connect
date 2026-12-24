@@ -7,6 +7,7 @@ export const ROUTES = Object.freeze({
     QUESTION_DETAIL: "/questions/:id",
     EDIT_QUESTION: "/questions/:id/edit",
     DOCUMENTS: "/documents",
+    CAMPUS_BUZZ: "/campusbuzz",
 });
 
 export function getQuestionDetailRoute(id) {
