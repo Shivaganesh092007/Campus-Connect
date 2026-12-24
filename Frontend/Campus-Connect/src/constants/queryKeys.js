@@ -11,4 +11,8 @@ export const queryKeys = {
         all: (questionId) => ["answers", questionId],
         list: (questionId, page) => ["answers", questionId, page],
     },
+    documents: {
+        all: ["documents"],
+        list: (filters) => ["documents", "list", filters],
+    },
 };

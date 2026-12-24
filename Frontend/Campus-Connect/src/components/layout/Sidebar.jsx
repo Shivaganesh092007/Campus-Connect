@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, useLocation, useSearchParams } from "react-router-dom";
 import {
+    BookOpen,
     CheckCircle2,
     Clock,
     GraduationCap,
@@ -16,6 +17,7 @@ const MAIN_NAV_ITEMS = [
     { name: "Home", to: ROUTES.HOME, icon: Home, end: true },
     { name: "Q&A Forum", to: ROUTES.QUESTIONS, icon: MessageSquare, end: true },
     { name: "Ask Question", to: ROUTES.ASK_QUESTION, icon: PlusCircle, end: true },
+    { name: "Resources", to: ROUTES.DOCUMENTS, icon: BookOpen, end: true },
 ];
 
 const STATUS_FILTERS = [
@@ -136,7 +138,9 @@ function Sidebar() {
                                         ? "Ask"
                                         : item.to === ROUTES.QUESTIONS && !isExpanded
                                           ? "Q&A"
-                                          : item.name}
+                                          : item.to === ROUTES.DOCUMENTS && !isExpanded
+                                            ? "Docs"
+                                            : item.name}
                                 </span>
                             </NavLink>
                         );

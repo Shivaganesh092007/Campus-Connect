@@ -9,6 +9,7 @@ import RegisterPage from "../pages/RegisterPage";
 import QuestionsPage from "../pages/QuestionsPage";
 import QuestionDetailPage from "../pages/QuestionDetailPage";
 import AskQuestionPage from "../pages/AskQuestionPage";
+import DocumentsPage from "../pages/DocumentsPage";
 import NotFoundPage from "../pages/NotFoundPage";
 
 function AppRoutes() {
@@ -21,6 +22,7 @@ function AppRoutes() {
                     <Route path={ROUTES.ASK_QUESTION} element={<AskQuestionPage />} />
                     <Route path={ROUTES.QUESTION_DETAIL} element={<QuestionDetailPage />} />
                     <Route path={ROUTES.EDIT_QUESTION} element={<AskQuestionPage />} />
+                    <Route path={ROUTES.DOCUMENTS} element={<DocumentsPage />} />
                 </Route>
 
                 <Route element={<PublicOnlyRoute />}>
