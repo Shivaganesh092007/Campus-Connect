@@ -6,6 +6,9 @@ import PublicOnlyRoute from "./PublicOnlyRoute";
 import HomePage from "../pages/HomePage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
+import QuestionsPage from "../pages/QuestionsPage";
+import QuestionDetailPage from "../pages/QuestionDetailPage";
+import AskQuestionPage from "../pages/AskQuestionPage";
 import NotFoundPage from "../pages/NotFoundPage";
 
 function AppRoutes() {
@@ -14,6 +17,10 @@ function AppRoutes() {
             <Route element={<AppLayout />}>
                 <Route element={<ProtectedRoute />}>
                     <Route path={ROUTES.HOME} element={<HomePage />} />
+                    <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
+                    <Route path={ROUTES.ASK_QUESTION} element={<AskQuestionPage />} />
+                    <Route path={ROUTES.QUESTION_DETAIL} element={<QuestionDetailPage />} />
+                    <Route path={ROUTES.EDIT_QUESTION} element={<AskQuestionPage />} />
                 </Route>
 
                 <Route element={<PublicOnlyRoute />}>
