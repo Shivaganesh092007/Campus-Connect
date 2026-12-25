@@ -10,8 +10,11 @@ import {
     MessageSquare,
     PanelLeftClose,
     PlusCircle,
+    Settings,
+    User,
 } from "lucide-react";
-import { ROUTES } from "../../constants/routes";
+import { ROUTES, getProfileRoute } from "../../constants/routes";
+import useAuth from "../../hooks/useAuth";
 import { cn } from "../../lib/utils";
 
 const MAIN_NAV_ITEMS = [
@@ -28,6 +31,7 @@ const STATUS_FILTERS = [
 ];
 
 function Sidebar() {
+    const { user } = useAuth();
     const [isExpanded, setIsExpanded] = useState(() => {
         try {
             const saved = localStorage.getItem("cc_sidebar_expanded");
@@ -40,6 +44,14 @@ function Sidebar() {
     const [searchParams] = useSearchParams();
     const activeStatus =
         location.pathname === ROUTES.QUESTIONS ? searchParams.get("status") || "" : "";
+
+    const navItems = [
+        ...MAIN_NAV_ITEMS,
+        ...(user?._id
+            ? [{ name: "Profile", to: getProfileRoute(user._id), icon: User, end: true, shortLabel: "Profile" }]
+            : []),
+        { name: "Settings", to: ROUTES.SETTINGS, icon: Settings, end: true, shortLabel: "Settings" },
+    ];
 
     const toggleSidebar = () => {
         setIsExpanded((prev) => {
@@ -107,7 +119,7 @@ function Sidebar() {
             {/* Navigation + Detailed Sections */}
             <div className="flex-1 overflow-y-auto px-2.5 py-4 space-y-6">
                 <nav className="space-y-1">
-                    {MAIN_NAV_ITEMS.map((item) => {
+                    {navItems.map((item) => {
                         const Icon = item.icon;
                         return (
                             <NavLink

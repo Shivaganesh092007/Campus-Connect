@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Pencil, Trash2 } from "lucide-react";
+import { getProfileRoute } from "../../constants/routes";
 import { formatRelativeTime } from "../../lib/utils";
 import useAuth from "../../hooks/useAuth";
 import Avatar from "../../components/ui/Avatar";
@@ -101,7 +103,10 @@ function AnswerItem({
                             <p className="text-[11px] text-slate-500 mb-1">
                                 answered {formatRelativeTime(answer.createdAt)}
                             </p>
-                            <div className="flex items-center gap-2">
+                            <Link
+                                to={author?._id ? getProfileRoute(author._id) : "#"}
+                                className="flex items-center gap-2 group"
+                            >
                                 <Avatar
                                     src={author?.avatarImage}
                                     name={author?.fullName}
@@ -109,7 +114,7 @@ function AnswerItem({
                                     className="h-7 w-7 text-[11px]"
                                 />
                                 <div className="leading-tight">
-                                    <p className="text-xs font-semibold text-slate-800">
+                                    <p className="text-xs font-semibold text-slate-800 group-hover:underline">
                                         {author?.fullName || "Student"}
                                     </p>
                                     {author?.username && (
@@ -118,7 +123,7 @@ function AnswerItem({
                                         </p>
                                     )}
                                 </div>
-                            </div>
+                            </Link>
                         </div>
                     </div>
                 </div>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ROUTES, getQuestionDetailRoute } from "../../constants/routes";
+import { ROUTES, getProfileRoute, getQuestionDetailRoute } from "../../constants/routes";
 import { formatRelativeTime } from "../../lib/utils";
 import Avatar from "../../components/ui/Avatar";
 import Badge from "../../components/ui/Badge";
@@ -57,15 +57,34 @@ function QuestionCard({ question, onToggleUpvote }) {
                         </div>
 
                         <div className="flex items-center gap-2 text-xs text-slate-500 shrink-0">
-                            <Avatar
-                                src={author?.avatarImage}
-                                name={author?.fullName}
-                                size="sm"
-                                className="h-5 w-5 text-[10px]"
-                            />
-                            <span className="font-medium text-indigo-700">
-                                {author?.fullName || "Student"}
-                            </span>
+                            {author?._id ? (
+                                <Link
+                                    to={getProfileRoute(author._id)}
+                                    className="inline-flex items-center gap-2 hover:underline"
+                                >
+                                    <Avatar
+                                        src={author?.avatarImage}
+                                        name={author?.fullName}
+                                        size="sm"
+                                        className="h-5 w-5 text-[10px]"
+                                    />
+                                    <span className="font-medium text-indigo-700">
+                                        {author?.fullName || "Student"}
+                                    </span>
+                                </Link>
+                            ) : (
+                                <>
+                                    <Avatar
+                                        src={author?.avatarImage}
+                                        name={author?.fullName}
+                                        size="sm"
+                                        className="h-5 w-5 text-[10px]"
+                                    />
+                                    <span className="font-medium text-indigo-700">
+                                        {author?.fullName || "Student"}
+                                    </span>
+                                </>
+                            )}
                             <span>asked {formatRelativeTime(question.createdAt)}</span>
                         </div>
                     </div>

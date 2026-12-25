@@ -19,4 +19,17 @@ export const queryKeys = {
         all: ["campusbuzz"],
         feed: ["campusbuzz", "feed"],
     },
+    users: {
+        all: ["users"],
+        profile: (id) => ["users", id, "profile"],
+        activity: (id, tab, page) => ["users", id, "activity", tab, page],
+        followers: (id, page, limit) => ["users", id, "followers", page, limit],
+        following: (id, page, limit) => ["users", id, "following", page, limit],
+        isFollowing: (currentUserId, targetUserId) => [
+            "users",
+            "isFollowing",
+            currentUserId,
+            targetUserId,
+        ],
+    },
 };

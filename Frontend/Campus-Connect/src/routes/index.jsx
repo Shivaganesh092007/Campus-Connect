@@ -11,6 +11,9 @@ import QuestionDetailPage from "../pages/QuestionDetailPage";
 import AskQuestionPage from "../pages/AskQuestionPage";
 import DocumentsPage from "../pages/DocumentsPage";
 import CampusBuzzPage from "../pages/CampusBuzzPage";
+import ProfilePage from "../pages/ProfilePage";
+import FollowListPage from "../pages/FollowListPage";
+import SettingsPage from "../pages/SettingsPage";
 import NotFoundPage from "../pages/NotFoundPage";
 
 function AppRoutes() {
@@ -25,6 +28,16 @@ function AppRoutes() {
                     <Route path={ROUTES.EDIT_QUESTION} element={<AskQuestionPage />} />
                     <Route path={ROUTES.DOCUMENTS} element={<DocumentsPage />} />
                     <Route path={ROUTES.CAMPUS_BUZZ} element={<CampusBuzzPage />} />
+                    <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
+                    <Route
+                        path={ROUTES.FOLLOWERS}
+                        element={<FollowListPage type="followers" />}
+                    />
+                    <Route
+                        path={ROUTES.FOLLOWING}
+                        element={<FollowListPage type="following" />}
+                    />
+                    <Route path={ROUTES.SETTINGS} element={<SettingsPage />} />
                 </Route>
 
                 <Route element={<PublicOnlyRoute />}>

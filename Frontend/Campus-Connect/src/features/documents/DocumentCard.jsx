@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ExternalLink, FileText, Trash2 } from "lucide-react";
+import { getProfileRoute } from "../../constants/routes";
 import { formatRelativeTime } from "../../lib/utils";
 import useAuth from "../../hooks/useAuth";
 import Avatar from "../../components/ui/Avatar";
@@ -45,15 +47,34 @@ function DocumentCard({ document, onDelete, isDeleting = false }) {
                         </div>
 
                         <div className="flex items-center gap-2 text-xs text-slate-500">
-                            <Avatar
-                                src={uploader?.avatarImage}
-                                name={uploader?.fullName}
-                                size="sm"
-                                className="h-5 w-5 text-[10px]"
-                            />
-                            <span className="font-medium text-slate-700">
-                                {uploader?.fullName || "Student"}
-                            </span>
+                            {uploader?._id ? (
+                                <Link
+                                    to={getProfileRoute(uploader._id)}
+                                    className="inline-flex items-center gap-2 hover:underline"
+                                >
+                                    <Avatar
+                                        src={uploader?.avatarImage}
+                                        name={uploader?.fullName}
+                                        size="sm"
+                                        className="h-5 w-5 text-[10px]"
+                                    />
+                                    <span className="font-medium text-slate-700">
+                                        {uploader?.fullName || "Student"}
+                                    </span>
+                                </Link>
+                            ) : (
+                                <>
+                                    <Avatar
+                                        src={uploader?.avatarImage}
+                                        name={uploader?.fullName}
+                                        size="sm"
+                                        className="h-5 w-5 text-[10px]"
+                                    />
+                                    <span className="font-medium text-slate-700">
+                                        {uploader?.fullName || "Student"}
+                                    </span>
+                                </>
+                            )}
                             {uploader?.username && <span>@{uploader.username}</span>}
                             <span>·</span>
                             <span>uploaded {formatRelativeTime(document.createdAt)}</span>

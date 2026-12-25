@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Pencil, Trash2 } from "lucide-react";
+import { getProfileRoute } from "../../constants/routes";
 import { formatRelativeTime } from "../../lib/utils";
 import useAuth from "../../hooks/useAuth";
 import Avatar from "../../components/ui/Avatar";
@@ -47,14 +49,17 @@ function CampusBuzzCard({
     return (
         <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3">
+                <Link
+                    to={author?._id ? getProfileRoute(author._id) : "#"}
+                    className="flex items-center gap-3 group"
+                >
                     <Avatar
                         src={author?.avatarImage}
                         name={author?.fullName}
                         size="md"
                     />
                     <div className="leading-tight">
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="text-sm font-semibold text-slate-900 group-hover:underline">
                             {author?.fullName || "Student"}
                         </p>
                         <p className="text-xs text-slate-500">
@@ -62,7 +67,7 @@ function CampusBuzzCard({
                             {formatRelativeTime(post.createdAt)}
                         </p>
                     </div>
-                </div>
+                </Link>
 
                 {isOwner && !isEditing && (
                     <div className="flex items-center gap-1.5">

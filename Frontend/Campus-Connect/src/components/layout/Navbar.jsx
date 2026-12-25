@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { GraduationCap, LogOut } from "lucide-react";
-import { ROUTES } from "../../constants/routes";
+import { ROUTES, getProfileRoute } from "../../constants/routes";
 import useAuth from "../../hooks/useAuth";
 import { useLogoutMutation } from "../../features/auth/useAuthMutations";
 import Avatar from "../ui/Avatar";
@@ -41,7 +41,10 @@ function Navbar() {
 
                     {isAuthenticated && user ? (
                         <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-2.5">
+                            <Link
+                                to={getProfileRoute(user._id)}
+                                className="flex items-center gap-2.5 rounded-lg px-2 py-1 hover:bg-slate-100 transition-colors"
+                            >
                                 <Avatar
                                     src={user.avatarImage}
                                     name={user.fullName}
@@ -58,7 +61,7 @@ function Navbar() {
                                         @{user.username}
                                     </p>
                                 </div>
-                            </div>
+                            </Link>
 
                             <Button
                                 onClick={handleLogout}

@@ -8,7 +8,7 @@ import {
     RotateCcw,
     Trash2,
 } from "lucide-react";
-import { ROUTES, getEditQuestionRoute } from "../constants/routes";
+import { ROUTES, getEditQuestionRoute, getProfileRoute } from "../constants/routes";
 import { formatRelativeTime } from "../lib/utils";
 import useAuth from "../hooks/useAuth";
 import Avatar from "../components/ui/Avatar";
@@ -205,14 +205,17 @@ function QuestionDetailPage() {
                                 <p className="text-[11px] text-slate-500 mb-1.5">
                                     asked {formatRelativeTime(question.createdAt)}
                                 </p>
-                                <div className="flex items-center gap-2.5">
+                                <Link
+                                    to={author?._id ? getProfileRoute(author._id) : "#"}
+                                    className="flex items-center gap-2.5 group"
+                                >
                                     <Avatar
                                         src={author?.avatarImage}
                                         name={author?.fullName}
                                         size="sm"
                                     />
                                     <div className="leading-tight">
-                                        <p className="text-xs font-semibold text-indigo-800">
+                                        <p className="text-xs font-semibold text-indigo-800 group-hover:underline">
                                             {author?.fullName || "Student"}
                                         </p>
                                         {author?.username && (
@@ -221,7 +224,7 @@ function QuestionDetailPage() {
                                             </p>
                                         )}
                                     </div>
-                                </div>
+                                </Link>
                             </div>
                         </div>
 
