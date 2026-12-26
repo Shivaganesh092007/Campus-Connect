@@ -66,7 +66,7 @@ function ProfileStats({ userId, stats = {} }) {
                         <Link
                             key={item.label}
                             to={item.to}
-                            className="rounded-xl border border-slate-200 bg-white shadow-sm hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
+                            className="rounded-2xl border border-slate-200/80 bg-white shadow-2xs hover:border-indigo-300 hover:bg-indigo-50/40 hover:shadow-xs transition-all"
                         >
                             {content}
                         </Link>
@@ -76,7 +76,7 @@ function ProfileStats({ userId, stats = {} }) {
                 return (
                     <div
                         key={item.label}
-                        className="rounded-xl border border-slate-200 bg-white shadow-sm"
+                        className="rounded-2xl border border-slate-200/80 bg-white shadow-2xs"
                     >
                         {content}
                     </div>

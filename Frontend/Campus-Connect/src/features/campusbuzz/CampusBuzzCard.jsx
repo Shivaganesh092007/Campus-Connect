@@ -47,7 +47,7 @@ function CampusBuzzCard({
     };
 
     return (
-        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <article className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs hover:border-slate-300/90 transition-colors">
             <div className="flex items-start justify-between gap-4">
                 <Link
                     to={author?._id ? getProfileRoute(author._id) : "#"}

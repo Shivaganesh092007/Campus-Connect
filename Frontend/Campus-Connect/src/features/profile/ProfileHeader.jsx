@@ -24,7 +24,7 @@ function ProfileHeader({ profileUser }) {
         : "";
 
     return (
-        <section className="rounded-xl border border-slate-200 bg-white p-7 shadow-sm">
+        <section className="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-indigo-50/70 via-white to-sky-50/50 p-7 shadow-xs">
             <div className="flex items-start justify-between gap-6">
                 <div className="flex items-center gap-5">
                     <Avatar

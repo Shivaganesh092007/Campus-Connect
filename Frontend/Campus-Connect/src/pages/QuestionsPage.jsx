@@ -117,7 +117,7 @@ function QuestionsPage() {
                     }
                 />
             ) : (
-                <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
                     <div className="divide-y divide-slate-200">
                         {questions.map((question) => (
                             <QuestionCard
